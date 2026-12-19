@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>家家罐 · 家庭理财 APP 原型</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #faf7f2;
+      --bg-card: #ffffff;
+      --border-soft: #efe9de;
+      --text-main: #231f20;
+      --text-muted: #6f6a63;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .jar-liquid {
+      transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .progress-fill {
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -12px rgba(60, 42, 20, 0.14);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s ease-out both;
+    }
+    @keyframes pulseCoin {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .coin-bump {
+      animation: pulseCoin 0.35s ease;
+    }
+    .toast-enter {
+      animation: popIn 0.25s ease-out both;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div id="app" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-[#faf7f2]/90 backdrop-blur-md border-b border-[#efe9de]">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-sm text-white">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 4h10" />
+              <path d="M8 4v2a6 6 0 0 0-3 5.2V17a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-5.8A6 6 0 0 0 16 6V4" />
+              <path d="M8 13h8" opacity="0.6" />
+              <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-lg font-extrabold tracking-tight text-[#231f20]">家家罐</h1>
+              <span id="role-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">家长端</span>
+            </div>
+            <p class="text-[11px] text-[#6f6a63] leading-tight hidden sm:block">看得见的家庭四罐 · 全员协作理财原型</p>
+          </div>
+        </div>
+
+        <!-- Role Switcher -->
+        <nav aria-label="角色视图切换" class="flex items-center bg-[#efe9de]/80 p-1 rounded-2xl gap-1">
+          <button data-role-btn="parent" class="role-tab px-3 sm:px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-1.5">
+            <span>👨‍👩‍👧</span><span>家长</span>
+          </button>
+          <button data-role-btn="kid" class="role-tab px-3 sm:px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-1.5">
+            <span>🧒</span><span>孩子</span>
+          </button>
+          <button data-role-btn="elder" class="role-tab px-3 sm:px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-1.5">
+            <span>👵</span><span>长辈</span>
+          </button>
+        </nav>
+
+        <!-- Action CTA (Parent Quick Payday) -->
+        <div id="header-actions" class="hidden md:flex items-center gap-2"></div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="mt-5"></main>
+
+    <!-- Storage Status Footer -->
+    <footer class="mt-10 pt-4 border-t border-[#efe9de] flex flex-wrap items-center justify-between gap-3 text-xs text-[#6f6a63]">
+      <div class="flex items-center gap-2">
+        <span id="storage-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span id="storage-status">正在检测存储引擎…</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-import-json" class="px-3 py-1.5 rounded-xl bg-white border border-[#efe9de] hover:bg-blue-50 hover:text-blue-700 font-semibold text-[#231f20] transition">导入备份</button>
+        <button id="btn-export-json" class="px-3 py-1.5 rounded-xl bg-white border border-[#efe9de] hover:bg-[#faf7f2] font-semibold text-[#231f20] transition">导出备份</button>
+        <button id="btn-reset-demo" class="px-3 py-1.5 rounded-xl bg-white border border-[#efe9de] hover:bg-rose-50 hover:text-rose-700 font-semibold text-[#6f6a63] transition">清空所有数据</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
+    <div id="modal-box" class="bg-white rounded-3xl shadow-2xl border border-[#efe9de] w-full max-w-md overflow-hidden animate-pop"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    // ---------- State ----------
+    const state = {
+      role: 'parent', // 'parent' | 'kid' | 'elder'
+      parentTab: 'overview', // 'overview' | 'wishes' | 'tasks'
+      familyName: '我的家庭',
+      paydayCount: 0,
+      monthlyIncome: 0,
+      freeJarReserved: 0,
+      jars: [
+        {
+          id: 'daily',
+          name: '日常固定罐',
+          tag: 'Spend',
+          ratio: 50,
+          balance: 0,
+          budget: 0,
+          spent: 0,
+          color: '#f59e0b',
+          lightBg: '#fff7ed',
+          border: '#fed7aa',
+          textDark: '#9a3412',
+          desc: '房贷 · 水电 · 买菜 · 通勤',
+          icon: 'shopping-basket',
+          mode: 'spend'
+        },
+        {
+          id: 'dream',
+          name: '心愿成长罐',
+          tag: 'Dream',
+          ratio: 20,
+          balance: 0,
+          budget: 0,
+          spent: 0,
+          color: '#3b82f6',
+          lightBg: '#eff6ff',
+          border: '#bfdbfe',
+          textDark: '#1e40af',
+          desc: '暑期旅行 · 家电焕新 · 梦想目标',
+          icon: 'sparkles',
+          mode: 'save'
+        },
+        {
+          id: 'reserve',
+          name: '安全成长罐',
+          tag: 'Invest',
+          ratio: 20,
+          balance: 0,
+          budget: 0,
+          spent: 0,
+          color: '#10b981',
+          lightBg: '#ecfdf5',
+          border: '#a7f3d0',
+          textDark: '#065f46',
+          desc: '应急备用金 · 教育与医疗定投',
+          icon: 'shield-check',
+          mode: 'save'
+        },
+        {
+          id: 'give',
+          name: '共享感恩罐',
+          tag: 'Give',
+          ratio: 10,
+          balance: 0,
+          budget: 0,
+          spent: 0,
+          color: '#ec4899',
+          lightBg: '#fdf2f8',
+          border: '#fbcfe8',
+          textDark: '#9d174d',
+          desc: '孝敬长辈 · 家庭聚餐 · 公益捐赠',
+          icon: 'heart-handshake',
+          mode: 'give'
+        }
+      ],
+      wishes: [],
+      kid: {
+        name: '宝贝',
+        age: 0,
+        allowance: 0,
+        savings: 0,
+        giveJar: 0,
+        stars: 0,
+        matchRate: 0.5
+      },
+      elder: {
+        name: '长辈',
+        allowanceReceived: 0,
+        allowanceDate: '暂未设置',
+        medicalBalance: 0,
+        gratitudeNote: '暂无留言'
+      },
+      tasks: [],
+      activities: [],
+      taskFilter: 'all', // 'all' | 'kid' | 'adult' | 'pending'
+      marketDay: 0,
+      portfolio: []
+    };
+
+    // ---------- Helpers ----------
+    function fmtMoney(n) {
+      return '¥' + Math.round(n).toLocaleString('zh-CN');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function burstConfetti(colors) {
+      if (typeof confetti === 'function') {
+        try {
+          confetti({
+            particleCount: 55,
+            spread: 65,
+            origin: { y: 0.65 },
+            colors: colors || ['#f59e0b', '#3b82f6', '#10b981', '#ec4899']
+          });
+        } catch (e) {}
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      const root = document.getElementById('toast-root');
+      const palette = {
+        success: 'bg-[#231f20] text-white',
+        info: 'bg-blue-600 text-white',
+        warm: 'bg-amber-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2 ${palette[type] || palette.success}`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function addActivity(emoji, text) {
+      state.activities.unshift({
+        id: 'a' + Date.now() + Math.random().toString(16).slice(2, 5),
+        emoji,
+        text,
+        time: '刚刚'
+      });
+      if (state.activities.length > 10) state.activities.pop();
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = html;
+      root.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').classList.add('hidden');
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('modal-root').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-root') closeModal();
+    });
+
+    // ---------- Core Actions ----------
+    function switchRole(role) {
+      state.role = role;
+      render();
+      const label = role === 'parent' ? '家长端 · 主理人看板' : role === 'kid' ? '孩子端 · 小罐长看板' : '长辈端 · 大字关怀模式';
+      showToast(`已切换至「${label}」`, 'info');
+    }
+
+    function feedWish(wishId, amount, actor) {
+      const wish = state.wishes.find((w) => w.id === wishId);
+      if (!wish || amount <= 0) return;
+
+      const who = actor || (state.role === 'kid' ? '小乐' : state.role === 'elder' ? '外婆' : '家长');
+      let bonus = 0;
+
+      if (state.role === 'kid') {
+        if (state.kid.allowance < amount) {
+          showToast(`零花钱余额不足（当前 ${fmtMoney(state.kid.allowance)}），先去打卡做任务吧！`, 'warm');
+          return;
+        }
+        state.kid.allowance -= amount;
+        bonus = Math.round(amount * state.kid.matchRate);
+        wish.current += amount + bonus;
+        state.kid.stars += Math.max(5, Math.round(amount / 2));
+        addActivity(wish.emoji, `${who}投喂「${wish.title}」${fmtMoney(amount)}，家长配比奖励 +${fmtMoney(bonus)}`);
+        showToast(`投喂成功！家长配比再加 +${fmtMoney(bonus)} 🎉`);
+      } else {
+        const dreamJar = state.jars.find((j) => j.id === 'dream');
+        if (dreamJar && wish.category === 'family') {
+          dreamJar.balance += amount;
+        }
+        wish.current += amount;
+        addActivity(wish.emoji, `${who}向「${wish.title}」投喂了 ${fmtMoney(amount)}`);
+        showToast(`已向「${wish.title}」投喂 ${fmtMoney(amount)} ✨`);
+      }
+
+      if (!wish.contributors.includes(who)) {
+        wish.contributors.push(who);
+      }
+      if (wish.current >= wish.target) {
+        burstConfetti();
+        showToast(`恭喜！「${wish.title}」心愿已 100% 达成！🎊`);
+      } else if (amount >= 200 || state.role === 'kid') {
+        burstConfetti([wish.accent, '#f59e0b', '#10b981']);
+      }
+      render();
+    }
+
+    function simulatePayday() {
+      const bonusIncome = 10000;
+      state.paydayCount += 1;
+      state.monthlyIncome += bonusIncome;
+      state.jars.forEach((jar) => {
+        const slice = Math.round(bonusIncome * (jar.ratio / 100));
+        jar.balance += slice;
+        if (jar.mode === 'spend' || jar.mode === 'give') {
+          jar.budget += slice;
+        }
+      });
+      addActivity('💰', `模拟发薪 ${fmtMoney(bonusIncome)} 已自动按 50/20/20/10 分流到四只罐子`);
+      burstConfetti();
+      showToast(`发薪分账成功！${fmtMoney(bonusIncome)} 已自动流入家庭四罐`);
+      render();
+    }
+
+    function openExpenseModal(jarId) {
+      const jar = state.jars.find((j) => j.id === jarId);
+      if (!jar) return;
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">记一笔 · ${escapeHtml(jar.name)}</h3>
+            <button data-close-modal class="p-1.5 rounded-full hover:bg-gray-100 text-gray-500">✕</button>
+          </div>
+          <p class="text-xs text-[#6f6a63] mb-4">当前可用余额：<strong class="text-[#231f20]">${fmtMoney(jar.balance)}</strong></p>
+          <form id="expense-form" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">金额（元）</label>
+              <input id="exp-amount" type="number" min="1" step="1" required placeholder="例如 68" value="68"
+                class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] focus:outline-none focus:ring-2 focus:ring-amber-400 text-lg font-bold" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">备注</label>
+              <input id="exp-note" type="text" required placeholder="例如 晚饭买菜、交水电费" value="晚饭食材采购"
+                class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm" />
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="button" data-close-modal class="flex-1 py-2.5 rounded-2xl border border-[#e5dfd3] font-semibold text-sm text-[#6f6a63] hover:bg-gray-50">取消</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-[#231f20] text-white font-semibold text-sm hover:opacity-90">确认记录</button>
+            </div>
+          </form>
+        </div>
+      `);
+      document.getElementById('expense-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = Math.max(0, Number(document.getElementById('exp-amount').value || 0));
+        const note = document.getElementById('exp-note').value.trim() || '日常支出';
+        if (amt <= 0) return;
+        jar.balance = Math.max(0, jar.balance - amt);
+        jar.spent += amt;
+        addActivity('📝', `从「${jar.name}」记录支出 ${fmtMoney(amt)}（${note}）`);
+        closeModal();
+        const usedRatio = jar.budget > 0 ? Math.round((jar.spent / jar.budget) * 100) : 0;
+        if (jar.mode === 'spend' && usedRatio >= 85) {
+          showToast(`已记录 ${fmtMoney(amt)} · 温馨提示：${jar.name}已用 ${usedRatio}%`, 'warm');
+        } else {
+          showToast(`已记录 ${fmtMoney(amt)}（${note}）`);
+        }
+        render();
+      });
+    }
+
+    function openAddWishModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">新建家庭心愿罐</h3>
+            <button data-close-modal class="p-1.5 rounded-full hover:bg-gray-100 text-gray-500">✕</button>
+          </div>
+          <form id="wish-form" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">心愿名称</label>
+              <input id="wish-title" type="text" required placeholder="例如 周末露营装备" class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium mb-1">目标金额（元）</label>
+                <input id="wish-target" type="number" min="10" step="10" required value="1500" class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1">图标</label>
+                <select id="wish-emoji" class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm bg-white">
+                  <option value="⛺">⛺ 露营旅行</option>
+                  <option value="🚲">🚲 自行车</option>
+                  <option value="🎂">🎂 生日派对</option>
+                  <option value="📺">📺 家电升级</option>
+                  <option value="🎓">🎓 学习成长</option>
+                  <option value="🐶">🐶 宠物基金</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="button" data-close-modal class="flex-1 py-2.5 rounded-2xl border border-[#e5dfd3] font-semibold text-sm text-[#6f6a63]">取消</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700">创建心愿</button>
+            </div>
+          </form>
+        </div>
+      `);
+      document.getElementById('wish-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('wish-title').value.trim();
+        const target = Math.max(10, Number(document.getElementById('wish-target').value || 500));
+        const emoji = document.getElementById('wish-emoji').value;
+        if (!title) return;
+        state.wishes.unshift({
+          id: 'w' + Date.now(),
+          title,
+          emoji,
+          current: 0,
+          target,
+          contributors: [state.role === 'kid' ? '小乐' : '家长'],
+          due: '2027-06',
+          category: state.role === 'kid' ? 'kid' : 'family',
+          accent: '#3b82f6'
+        });
+        addActivity(emoji, `新建了心愿罐「${title}」，目标 ${fmtMoney(target)}`);
+        closeModal();
+        showToast(`心愿「${title}」已创建！`);
+        render();
+      });
+    }
+
+    function openAddTaskModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">布置新任务 / 省钱挑战</h3>
+            <button data-close-modal class="p-1.5 rounded-full hover:bg-gray-100 text-gray-500">✕</button>
+          </div>
+          <form id="task-form" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">任务内容</label>
+              <input id="task-title" type="text" required placeholder="例如 睡前收好玩具并刷牙" class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium mb-1">负责人</label>
+                <select id="task-owner" class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] text-sm bg-white">
+                  <option value="kid">小乐（孩子）</option>
+                  <option value="adult">爸爸/妈妈（成人）</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1">奖励金额（元）</label>
+                <input id="task-reward" type="number" min="1" step="1" value="10" class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] text-sm font-semibold" />
+              </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="button" data-close-modal class="flex-1 py-2.5 rounded-2xl border border-[#e5dfd3] font-semibold text-sm text-[#6f6a63]">取消</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-amber-500 text-white font-semibold text-sm hover:bg-amber-600">发布任务</button>
+            </div>
+          </form>
+        </div>
+      `);
+      document.getElementById('task-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('task-title').value.trim();
+        const owner = document.getElementById('task-owner').value;
+        const reward = Math.max(1, Number(document.getElementById('task-reward').value || 5));
+        if (!title) return;
+        state.tasks.unshift({
+          id: 't' + Date.now(),
+          title,
+          owner,
+          ownerName: owner === 'kid' ? '小乐' : '爸爸/妈妈',
+          reward,
+          rewardType: owner === 'kid' ? 'cash' : 'wish',
+          rewardLabel: owner === 'kid' ? `+¥${reward} 零花钱` : `省下 ¥${reward} 入心愿罐`,
+          done: false,
+          approved: false,
+          emoji: owner === 'kid' ? '🌟' : '💪',
+          category: owner === 'kid' ? '家务打卡' : '省钱挑战'
+        });
+        addActivity('📋', `家长发布了新任务「${title}」（${owner === 'kid' ? '小乐' : '家庭成员'}）`);
+        closeModal();
+        showToast('新任务已发布！');
+        render();
+      });
+    }
+
+    function openElderVoiceModal() {
+      openModal(`
+        <div class="p-6 text-center">
+          <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3 animate-pulse">
+            <i data-lucide="mic" class="w-8 h-8"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-2">一键语音记账（演示）</h3>
+          <p class="text-base text-[#6f6a63] mb-5">点击下面任意一句话，立即帮您记进日常罐：</p>
+          <div class="space-y-2.5 text-left">
+            <button data-voice-amt="36" data-voice-note="早上买菜" class="w-full px-4 py-3.5 rounded-2xl bg-[#faf7f2] hover:bg-emerald-50 border border-[#efe9de] text-base font-semibold transition flex items-center justify-between">
+              <span>“早上买菜花了 36 块”</span><span class="text-emerald-700 font-bold">记账 →</span>
+            </button>
+            <button data-voice-amt="28" data-voice-note="买水果" class="w-full px-4 py-3.5 rounded-2xl bg-[#faf7f2] hover:bg-emerald-50 border border-[#efe9de] text-base font-semibold transition flex items-center justify-between">
+              <span>“给小乐买了 28 块水果”</span><span class="text-emerald-700 font-bold">记账 →</span>
+            </button>
+            <button data-voice-amt="55" data-voice-note="买降压药" class="w-full px-4 py-3.5 rounded-2xl bg-[#faf7f2] hover:bg-emerald-50 border border-[#efe9de] text-base font-semibold transition flex items-center justify-between">
+              <span>“药店买了 55 块常用药”</span><span class="text-emerald-700 font-bold">记账 →</span>
+            </button>
+          </div>
+          <button data-close-modal class="mt-5 w-full py-3 rounded-2xl border border-[#e5dfd3] text-base font-semibold text-[#6f6a63]">先不记了</button>
+        </div>
+      `);
+      document.querySelectorAll('[data-voice-amt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const amt = Number(btn.dataset.voiceAmt);
+          const note = btn.dataset.voiceNote;
+          const daily = state.jars.find((j) => j.id === 'daily');
+          if (daily) {
+            daily.balance = Math.max(0, daily.balance - amt);
+            daily.spent += amt;
+          }
+          addActivity('🎤', `外婆语音记账：${note} ${fmtMoney(amt)}`);
+          closeModal();
+          showToast(`已帮您记好：${note} ${fmtMoney(amt)}`, 'success');
+          render();
+        });
+      });
+    }
+
+    function toggleTask(taskId) {
+      const task = state.tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      if (task.approved) {
+        showToast('这个任务已经完成并发放奖励啦！', 'info');
+        return;
+      }
+      task.done = !task.done;
+      if (task.done) {
+        if (task.owner === 'adult' && task.rewardType === 'wish') {
+          task.approved = true;
+          const firstWish = state.wishes[0];
+          if (firstWish) firstWish.current += task.reward;
+          addActivity(task.emoji, `达成挑战「${task.title}」，省下 ${fmtMoney(task.reward)} 自动入心愿罐`);
+          burstConfetti(['#10b981', '#3b82f6']);
+          showToast(`挑战达成！省下 ${fmtMoney(task.reward)} 已划入心愿罐 🎉`);
+        } else if (task.owner === 'adult') {
+          task.approved = true;
+          state.kid.stars += task.reward;
+          addActivity(task.emoji, `完成协作「${task.title}」，心愿积分 +${task.reward}`);
+          showToast(`已完成「${task.title}」✨`);
+        } else {
+          addActivity(task.emoji, `小乐打卡完成「${task.title}」，等待家长核验发放 ${fmtMoney(task.reward)}`);
+          burstConfetti(['#f59e0b', '#ec4899']);
+          showToast(`打卡成功！等待爸爸妈妈发放 ${fmtMoney(task.reward)} 🌟`);
+        }
+      }
+      render();
+    }
+
+    function approveKidTask(taskId) {
+      const task = state.tasks.find((t) => t.id === taskId);
+      if (!task || !task.done || task.approved) return;
+      task.approved = true;
+      state.kid.allowance += task.reward;
+      state.kid.stars += 10;
+      addActivity('✅', `家长已核验「${task.title}」，向小乐发放 ${fmtMoney(task.reward)} 零花钱`);
+      burstConfetti(['#f59e0b', '#10b981']);
+      showToast(`已向小乐发放 ${fmtMoney(task.reward)} 零花钱！`);
+      render();
+    }
+
+    // ---------- Wealth & Simulated Stock Functions ----------
+    function getPortfolioStats() {
+      let totalValue = 0;
+      let totalCost = 0;
+      (state.portfolio || []).forEach((item) => {
+        totalValue += item.price * item.shares;
+        totalCost += item.avgCost * item.shares;
+      });
+      const profit = totalValue - totalCost;
+      const profitPct = totalCost > 0 ? (profit / totalCost) * 100 : 0;
+      return { totalValue, totalCost, profit, profitPct };
+    }
+
+    function simulateNextMarketDay() {
+      if (!state.portfolio || state.portfolio.length === 0) {
+        showToast('请先点击「+ 添加标的」录入持仓后再刷新行情', 'warm');
+        return;
+      }
+      state.marketDay = (state.marketDay || 0) + 1;
+      (state.portfolio || []).forEach((item) => {
+        let delta = 0;
+        if (item.type === '货币理财') {
+          delta = 0.0001; // 稳健小幅日收益
+          item.changePct = 0.01;
+          item.price = Number((item.price * (1 + delta)).toFixed(4));
+        } else {
+          const vol = item.risk === '高波动' ? 0.045 : item.risk === '中高风险' ? 0.032 : 0.02;
+          delta = (Math.random() * 2 - 0.92) * vol; // 轻微正向期望演示
+          item.changePct = Number((delta * 100).toFixed(2));
+          item.price = Math.max(0.5, Number((item.price * (1 + delta)).toFixed(2)));
+        }
+      });
+      const stats = getPortfolioStats();
+      addActivity('📈', `模拟第 ${state.marketDay} 个交易日收盘：家庭持仓市值 ${fmtMoney(stats.totalValue)}（累计${stats.profit >= 0 ? '盈' : '亏'} ${fmtMoney(Math.abs(stats.profit))}）`);
+      showToast(`已刷新第 ${state.marketDay} 个交易日模拟行情`, 'info');
+      render();
+    }
+
+    function openTradeModal(holdingId, mode) {
+      const item = (state.portfolio || []).find((p) => p.id === holdingId);
+      const reserveJar = state.jars.find((j) => j.id === 'reserve');
+      if (!item || !reserveJar) return;
+      const isBuy = mode === 'buy';
+      const maxSellValue = Math.round(item.shares * item.price);
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">${isBuy ? '买入 / 定投' : '卖出'} · ${escapeHtml(item.name)}</h3>
+            <button data-close-modal class="p-1.5 rounded-full hover:bg-gray-100 text-gray-500">✕</button>
+          </div>
+          <div class="rounded-2xl bg-[#faf7f2] p-3.5 text-xs text-[#6f6a63] space-y-1 mb-4">
+            <div class="flex justify-between"><span>当前演示价</span><strong class="text-[#231f20]">¥${item.price.toFixed(item.type === '货币理财' ? 4 : 2)} / 份</strong></div>
+            <div class="flex justify-between"><span>当前持有份额</span><strong class="text-[#231f20]">${Math.round(item.shares).toLocaleString('zh-CN')} 份（约 ${fmtMoney(maxSellValue)}）</strong></div>
+            <div class="flex justify-between"><span>安全成长罐可用</span><strong class="text-emerald-700">${fmtMoney(reserveJar.balance)}</strong></div>
+          </div>
+          <form id="trade-form" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">${isBuy ? '买入金额（元）' : '卖出金额（元）'}</label>
+              <input id="trade-amount" type="number" min="10" step="10" required value="${isBuy ? 1000 : Math.min(1000, maxSellValue || 100)}"
+                class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] focus:outline-none focus:ring-2 focus:ring-emerald-400 text-lg font-bold" />
+              <div class="flex gap-2 mt-2">
+                ${[500, 1000, 2000].map((v) => `
+                  <button type="button" data-quick-trade="${v}" class="px-3 py-1 rounded-xl border border-[#efe9de] text-xs font-semibold hover:bg-emerald-50">¥${v}</button>
+                `).join('')}
+              </div>
+            </div>
+            <p class="text-[11px] text-[#8a8278]">* 仅供家庭理财规划与财商演示，不构成任何真实投资建议。</p>
+            <div class="flex gap-2 pt-1">
+              <button type="button" data-close-modal class="flex-1 py-2.5 rounded-2xl border border-[#e5dfd3] font-semibold text-sm text-[#6f6a63]">取消</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-2xl ${isBuy ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white font-semibold text-sm transition">${isBuy ? '确认模拟买入' : '确认模拟卖出'}</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.querySelectorAll('[data-quick-trade]').forEach((b) => {
+        b.onclick = () => {
+          document.getElementById('trade-amount').value = b.dataset.quickTrade;
+        };
+      });
+
+      document.getElementById('trade-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = Number(document.getElementById('trade-amount').value || 0);
+        if (amt <= 0) return;
+
+        if (isBuy) {
+          if (reserveJar.balance < amt) {
+            showToast(`安全成长罐余额不足（当前 ${fmtMoney(reserveJar.balance)}）`, 'warm');
+            return;
+          }
+          const buyShares = amt / item.price;
+          const newTotalCost = item.avgCost * item.shares + amt;
+          item.shares += buyShares;
+          item.avgCost = item.shares > 0 ? newTotalCost / item.shares : item.price;
+          reserveJar.balance -= amt;
+          addActivity(item.emoji, `从安全成长罐定投买入「${item.name}」${fmtMoney(amt)}`);
+          burstConfetti(['#10b981', '#ef4444']);
+          showToast(`模拟买入成功：${item.name} +${fmtMoney(amt)}`);
+        } else {
+          const curVal = item.shares * item.price;
+          const actualAmt = Math.min(amt, curVal);
+          if (actualAmt <= 0) {
+            showToast('当前没有可卖出的持仓份额', 'warm');
+            return;
+          }
+          const sellShares = actualAmt / item.price;
+          item.shares = Math.max(0, item.shares - sellShares);
+          reserveJar.balance += actualAmt;
+          addActivity(item.emoji, `模拟卖出「${item.name}」${fmtMoney(actualAmt)}，资金已回流安全成长罐`);
+          showToast(`模拟卖出成功：回流 ${fmtMoney(actualAmt)} 到安全成长罐`);
+        }
+        closeModal();
+        render();
+      });
+    }
+
+    function openAddStockModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">新增模拟投资标的</h3>
+            <button data-close-modal class="p-1.5 rounded-full hover:bg-gray-100 text-gray-500">✕</button>
+          </div>
+          <form id="stock-form" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">标的名称</label>
+              <input id="stk-name" type="text" required placeholder="例如 纳指100ETF（演示）" class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium mb-1">代码</label>
+                <input id="stk-code" type="text" required placeholder="例如 513100" class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1">初始单价（元）</label>
+                <input id="stk-price" type="number" min="0.1" step="0.01" required value="15.00" class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] text-sm font-semibold" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium mb-1">资产类型</label>
+                <select id="stk-type" class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] text-sm bg-white">
+                  <option value="股票">股票</option>
+                  <option value="指数基金">指数基金</option>
+                  <option value="货币理财">货币理财</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1">风险等级</label>
+                <select id="stk-risk" class="w-full px-4 py-2.5 rounded-2xl border border-[#e5dfd3] text-sm bg-white">
+                  <option value="中风险">中风险</option>
+                  <option value="高波动">高波动</option>
+                  <option value="中高风险">中高风险</option>
+                  <option value="低风险">低风险</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="button" data-close-modal class="flex-1 py-2.5 rounded-2xl border border-[#e5dfd3] font-semibold text-sm text-[#6f6a63]">取消</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700">加入自选持仓</button>
+            </div>
+          </form>
+        </div>
+      `);
+      document.getElementById('stock-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('stk-name').value.trim();
+        const code = document.getElementById('stk-code').value.trim();
+        const price = Math.max(0.1, Number(document.getElementById('stk-price').value || 10));
+        const type = document.getElementById('stk-type').value;
+        const risk = document.getElementById('stk-risk').value;
+        if (!name || !code) return;
+        state.portfolio.push({
+          id: 'p' + Date.now(),
+          code,
+          name,
+          type,
+          risk,
+          emoji: type === '股票' ? '📈' : type === '指数基金' ? '📊' : '🛡️',
+          price,
+          changePct: 0,
+          shares: 0,
+          avgCost: price
+        });
+        addActivity('📊', `新增模拟标的「${name}」（${code}）`);
+        closeModal();
+        showToast(`已添加「${name}」到家庭理财列表`);
+        render();
+      });
+    }
+
+    // ---------- Jar Visual SVG ----------
+    function renderJarMiniSVG(jar, pct) {
+      const clamped = Math.max(8, Math.min(100, pct));
+      const liquidH = Math.round(44 * (clamped / 100));
+      const liquidY = 60 - liquidH;
+      const clipId = 'jar-clip-' + jar.id;
+      return `
+        <svg class="w-12 h-14 shrink-0" viewBox="0 0 56 68" fill="none">
+          <defs>
+            <clipPath id="${clipId}">
+              <path d="M14 14h28v3a9 9 0 0 1 6 8.5V52a10 10 0 0 1-10 10H18A10 10 0 0 1 8 52V25.5A9 9 0 0 1 14 17v-3z" />
+            </clipPath>
+          </defs>
+          <rect x="15" y="4" width="26" height="8" rx="4" fill="${jar.color}" fill-opacity="0.25" stroke="${jar.color}" stroke-width="1.5" />
+          <path d="M14 14h28v3a9 9 0 0 1 6 8.5V52a10 10 0 0 1-10 10H18A10 10 0 0 1 8 52V25.5A9 9 0 0 1 14 17v-3z" fill="${jar.lightBg}" stroke="${jar.color}" stroke-width="1.6" />
+          <rect x="6" y="${liquidY}" width="44" height="${liquidH + 8}" fill="${jar.color}" fill-opacity="0.72" clip-path="url(#${clipId})" class="jar-liquid" />
+          <path d="M15 28v18" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    // ---------- View Renderers ----------
+    function renderParentView() {
+      const totalBalance = state.jars.reduce((s, j) => s + j.balance, 0);
+      const pendingApproveCount = state.tasks.filter((t) => t.owner === 'kid' && t.done && !t.approved).length;
+      const nextWish = state.wishes[0];
+      const nextWishGap = nextWish ? Math.max(0, nextWish.target - nextWish.current) : 0;
+
+      const filteredTasks = state.tasks.filter((t) => {
+        if (state.taskFilter === 'kid') return t.owner === 'kid';
+        if (state.taskFilter === 'adult') return t.owner === 'adult';
+        if (state.taskFilter === 'pending') return t.owner === 'kid' && t.done && !t.approved;
+        return true;
+      });
+
+      return `
+        <!-- Hero Summary Strip -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-pop">
+          <div class="lg:col-span-2 rounded-3xl bg-gradient-to-br from-[#2b2623] via-[#352f2b] to-[#4a3e33] text-white p-6 shadow-md relative overflow-hidden">
+            <div class="absolute -right-8 -top-10 w-44 h-44 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
+            <div class="relative flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p class="text-xs font-medium text-amber-200/90 tracking-wide">${escapeHtml(state.familyName)} · 家庭总资金池（不含个人自由罐明细）</p>
+                <p class="text-3xl sm:text-4xl font-extrabold mt-1.5 tracking-tight">${fmtMoney(totalBalance)}</p>
+                <div class="flex flex-wrap items-center gap-2 mt-3 text-xs text-white/80">
+                  <span class="px-2.5 py-1 rounded-full bg-white/10">本月入账 ${fmtMoney(state.monthlyIncome)}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white/10">个人自由罐已预留 ${fmtMoney(state.freeJarReserved)}（隐私保密）</span>
+                </div>
+              </div>
+              <button id="btn-payday-mobile" class="md:hidden px-4 py-2 rounded-2xl bg-amber-400 text-[#231f20] text-sm font-bold shadow hover:bg-amber-300 transition flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> 记录发薪
+              </button>
+            </div>
+            <!-- Allocation bar -->
+            <div class="mt-5">
+              <div class="flex justify-between text-[11px] text-white/75 mb-1.5">
+                <span>自动分账规则：日常 50% · 心愿 20% · 安全 20% · 共享 10%</span>
+                <span>第 ${state.paydayCount} 轮已生效</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full overflow-hidden flex bg-white/15">
+                <div style="width:50%;background:#f59e0b"></div>
+                <div style="width:20%;background:#3b82f6"></div>
+                <div style="width:20%;background:#10b981"></div>
+                <div style="width:10%;background:#ec4899"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-white border border-[#efe9de] p-5 flex flex-col justify-between shadow-sm">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">下一个共同心愿</span>
+                <span class="text-lg">${nextWish ? nextWish.emoji : '✨'}</span>
+              </div>
+              <h3 class="text-base font-bold text-[#231f20]">${nextWish ? escapeHtml(nextWish.title) : '暂无心愿'}</h3>
+              <p class="text-xs text-[#6f6a63] mt-1">还差 <strong class="text-blue-600 text-sm">${fmtMoney(nextWishGap)}</strong> 达成目标</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-[#f3eee5] flex items-center justify-between gap-2">
+              <div class="text-xs text-[#6f6a63]">
+                待核验孩子任务：<strong class="text-amber-600">${pendingApproveCount} 项</strong>
+              </div>
+              ${nextWish
+                ? `<button data-quick-feed="${nextWish.id}" data-feed-amt="200" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">快速投喂 ¥200</button>`
+                : `<button id="btn-empty-new-wish" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition">+ 新建第一个心愿</button>`}
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 Jars Section -->
+        <section class="mt-6">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+              <span>🫙</span> 家庭四罐看板
+            </h2>
+            <span class="text-xs text-[#6f6a63]">点击「记一笔」即时更新罐内水位</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${state.jars.map((jar) => {
+              const pct = jar.budget > 0 ? Math.min(100, Math.round((jar.balance / jar.budget) * 100)) : 50;
+              const spentPct = jar.budget > 0 ? Math.min(100, Math.round((jar.spent / jar.budget) * 100)) : 0;
+              const statusText = jar.mode === 'spend'
+                ? `本月已用 ${spentPct}%`
+                : jar.mode === 'give'
+                  ? `已送出 ${fmtMoney(jar.spent)}`
+                  : `目标达成 ${pct}%`;
+              return `
+                <div class="rounded-3xl bg-white border border-[#efe9de] p-5 card-hover flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full" style="background:${jar.lightBg};color:${jar.textDark}">${jar.tag} · ${jar.ratio}%</span>
+                        <h3 class="text-base font-bold mt-2">${escapeHtml(jar.name)}</h3>
+                        <p class="text-[11px] text-[#6f6a63] mt-0.5">${escapeHtml(jar.desc)}</p>
+                      </div>
+                      ${renderJarMiniSVG(jar, pct)}
+                    </div>
+                    <div class="mt-4">
+                      <p class="text-2xl font-extrabold tracking-tight" style="color:${jar.textDark}">${fmtMoney(jar.balance)}</p>
+                      <div class="mt-2 h-2 w-full rounded-full bg-[#f4efe6] overflow-hidden">
+                        <div class="h-full rounded-full progress-fill" style="width:${pct}%;background:${jar.color}"></div>
+                      </div>
+                      <div class="flex justify-between text-[11px] text-[#6f6a63] mt-1.5">
+                        <span>${statusText}</span>
+                        <span>目标 ${fmtMoney(jar.budget)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-4 flex gap-2">
+                    <button data-expense-jar="${jar.id}" class="flex-1 py-2 rounded-xl border border-[#efe9de] text-xs font-bold hover:bg-[#faf7f2] transition">
+                      记一笔支出
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Family Wealth & Simulated Stock Section -->
+        ${(() => {
+          const stats = getPortfolioStats();
+          const reserveJar = state.jars.find((j) => j.id === 'reserve');
+          const profitUp = stats.profit >= 0;
+          return `
+            <section class="mt-7">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+                    <span>📈</span> 家庭理财与模拟股票
+                  </h2>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70">演示行情 · 非真实交易</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="btn-next-market" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-[#efe9de] hover:bg-emerald-50 hover:text-emerald-700 transition">🔄 模拟下一交易日</button>
+                  <button id="btn-add-stock" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">+ 添加标的</button>
+                </div>
+              </div>
+
+              <div class="rounded-3xl bg-white border border-[#efe9de] overflow-hidden shadow-sm">
+                <!-- Portfolio Summary Bar -->
+                <div class="p-5 bg-gradient-to-r from-[#f8faf9] to-[#faf7f2] border-b border-[#efe9de] grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <p class="text-[11px] font-semibold text-[#6f6a63]">模拟持仓总市值（第 ${state.marketDay || 1} 日）</p>
+                    <p class="text-2xl font-extrabold text-[#231f20] mt-0.5">${fmtMoney(stats.totalValue)}</p>
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-semibold text-[#6f6a63]">累计浮动盈亏（红涨绿跌）</p>
+                    <p class="text-2xl font-extrabold mt-0.5 ${profitUp ? 'text-rose-600' : 'text-emerald-600'}">
+                      ${profitUp ? '+' : '-'}${fmtMoney(Math.abs(stats.profit))}
+                      <span class="text-sm font-bold ml-1">(${profitUp ? '+' : ''}${stats.profitPct.toFixed(2)}%)</span>
+                    </p>
+                  </div>
+                  <div class="sm:text-right">
+                    <p class="text-[11px] font-semibold text-[#6f6a63]">安全成长罐可用现金</p>
+                    <p class="text-2xl font-extrabold text-emerald-700 mt-0.5">${fmtMoney(reserveJar ? reserveJar.balance : 0)}</p>
+                  </div>
+                </div>
+
+                <!-- Holdings List -->
+                <div class="divide-y divide-[#f3eee5]">
+                  ${(state.portfolio || []).length === 0 ? `<div class="p-8 text-center text-sm text-[#6f6a63]">暂无持仓或自选标的，点击右上角「+ 添加标的」录入真实或模拟持仓</div>` : ''}
+                  ${(state.portfolio || []).map((item) => {
+                    const mv = item.price * item.shares;
+                    const pnl = (item.price - item.avgCost) * item.shares;
+                    const isUp = item.changePct >= 0;
+                    const pnlUp = pnl >= 0;
+                    return `
+                      <div class="p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3 hover:bg-[#faf8f4]/70 transition">
+                        <div class="flex items-center gap-3 min-w-[200px]">
+                          <div class="w-10 h-10 rounded-2xl bg-[#faf7f2] border border-[#efe9de] flex items-center justify-center text-xl shrink-0">${item.emoji}</div>
+                          <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                              <span class="text-sm font-bold text-[#231f20]">${escapeHtml(item.name)}</span>
+                              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">${escapeHtml(item.code)}</span>
+                              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${item.risk === '低风险' ? 'bg-emerald-50 text-emerald-700' : item.risk === '高波动' ? 'bg-rose-50 text-rose-700' : 'bg-blue-50 text-blue-700'}">${escapeHtml(item.risk)}</span>
+                            </div>
+                            <p class="text-[11px] text-[#6f6a63] mt-0.5">持有 ${Math.round(item.shares).toLocaleString('zh-CN')} 份 · 成本 ¥${item.avgCost.toFixed(item.type === '货币理财' ? 4 : 2)}</p>
+                          </div>
+                        </div>
+
+                        <div class="flex items-center gap-4 sm:gap-6 ml-auto">
+                          <div class="text-right">
+                            <p class="text-sm font-extrabold text-[#231f20]">¥${item.price.toFixed(item.type === '货币理财' ? 4 : 2)}</p>
+                            <p class="text-[11px] font-bold ${isUp ? 'text-rose-600' : 'text-emerald-600'}">${isUp ? '+' : ''}${item.changePct.toFixed(2)}%</p>
+                          </div>
+                          <div class="text-right min-w-[82px]">
+                            <p class="text-sm font-extrabold text-[#231f20]">${fmtMoney(mv)}</p>
+                            <p class="text-[11px] font-semibold ${pnlUp ? 'text-rose-600' : 'text-emerald-600'}">${pnlUp ? '+' : '-'}${fmtMoney(Math.abs(pnl))}</p>
+                          </div>
+                          <div class="flex items-center gap-1.5">
+                            <button data-trade-buy="${item.id}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold transition">买入</button>
+                            <button data-trade-sell="${item.id}" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold transition">卖出</button>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </section>
+          `;
+        })()}
+
+        <!-- Wish Jars & Tasks Grid -->
+        <section class="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Wish Jars (7 cols) -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+                <span>🎯</span> 心愿罐投喂
+              </h2>
+              <button id="btn-add-wish" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 transition">+ 新建心愿</button>
+            </div>
+            <div class="space-y-3">
+              ${state.wishes.length === 0 ? `<div class="rounded-3xl bg-white border border-dashed border-[#e5dfd3] p-8 text-center text-sm text-[#6f6a63]">还没有心愿罐，点击右上角「+ 新建心愿」开始攒钱吧</div>` : ''}
+              ${state.wishes.map((w) => {
+                const pct = Math.min(100, Math.round((w.current / w.target) * 100));
+                const done = w.current >= w.target;
+                return `
+                  <div class="rounded-3xl bg-white border border-[#efe9de] p-5 card-hover">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0" style="background:${w.accent}18">${w.emoji}</div>
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <h3 class="text-base font-bold">${escapeHtml(w.title)}</h3>
+                            ${done ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">已达成</span>' : ''}
+                          </div>
+                          <p class="text-xs text-[#6f6a63] mt-0.5">参与：${w.contributors.map(escapeHtml).join('、')} · 预计 ${escapeHtml(w.due)}</p>
+                        </div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <p class="text-base font-extrabold" style="color:${w.accent}">${pct}%</p>
+                        <p class="text-[11px] text-[#6f6a63]">${fmtMoney(w.current)} / ${fmtMoney(w.target)}</p>
+                      </div>
+                    </div>
+                    <div class="mt-3.5 h-3 w-full rounded-full bg-[#f4efe6] overflow-hidden">
+                      <div class="h-full rounded-full progress-fill" style="width:${pct}%;background:${w.accent}"></div>
+                    </div>
+                    <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-[11px] text-[#6f6a63]">${done ? '🎉 可以兑换啦！' : `距离目标还差 ${fmtMoney(w.target - w.current)}`}</span>
+                      <div class="flex items-center gap-1.5">
+                        <button data-quick-feed="${w.id}" data-feed-amt="50" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-[#efe9de] hover:bg-blue-50 hover:text-blue-700 transition">+¥50</button>
+                        <button data-quick-feed="${w.id}" data-feed-amt="200" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-[#efe9de] hover:bg-blue-50 hover:text-blue-700 transition">+¥200</button>
+                        <button data-quick-feed="${w.id}" data-feed-amt="500" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#231f20] text-white hover:opacity-90 transition">投喂 ¥500</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Tasks & Activity (5 cols) -->
+          <div class="lg:col-span-5 space-y-5">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+                  <span>✅</span> 任务打卡与核验
+                </h2>
+                <button id="btn-add-task" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 hover:bg-amber-100 transition">+ 布置任务</button>
+              </div>
+              <div class="flex gap-1.5 mb-3">
+                ${[
+                  { id: 'all', label: '全部' },
+                  { id: 'pending', label: `待核验${pendingApproveCount ? ` (${pendingApproveCount})` : ''}` },
+                  { id: 'kid', label: '孩子' },
+                  { id: 'adult', label: '成人' }
+                ].map((f) => `
+                  <button data-task-filter="${f.id}" class="px-3 py-1 rounded-full text-xs font-semibold transition ${state.taskFilter === f.id ? 'bg-[#231f20] text-white' : 'bg-white border border-[#efe9de] text-[#6f6a63]'}">
+                    ${f.label}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="space-y-2.5">
+                ${filteredTasks.length === 0 ? `<div class="rounded-2xl bg-white border border-dashed border-[#e5dfd3] p-5 text-center text-xs text-[#6f6a63]">当前筛选下暂无任务</div>` : ''}
+                ${filteredTasks.map((t) => `
+                  <div class="rounded-2xl bg-white border border-[#efe9de] p-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <button data-toggle-task="${t.id}" class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center border transition ${t.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-[#d6cfc2] hover:border-amber-400 text-transparent'}">
+                        ✓
+                      </button>
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold truncate ${t.done && t.approved ? 'line-through text-[#9b948b]' : ''}">${t.emoji} ${escapeHtml(t.title)}</p>
+                        <p class="text-[11px] text-[#6f6a63] mt-0.5">${escapeHtml(t.ownerName)} · ${escapeHtml(t.rewardLabel)}</p>
+                      </div>
+                    </div>
+                    <div class="shrink-0">
+                      ${t.owner === 'kid' && t.done && !t.approved
+                        ? `<button data-approve-task="${t.id}" class="px-2.5 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 transition">发钱</button>`
+                        : t.approved
+                          ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">已发</span>`
+                          : `<span class="text-[11px] text-[#8a8278] px-2 py-1 rounded-full bg-[#faf7f2]">${escapeHtml(t.category)}</span>`
+                      }
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Live Activity Feed -->
+            <div class="rounded-3xl bg-white border border-[#efe9de] p-4">
+              <h3 class="text-sm font-bold mb-3 flex items-center gap-1.5"><span>📣</span> 家庭动态</h3>
+              <ul class="space-y-2.5">
+                ${state.activities.length === 0 ? `<li class="text-xs text-[#9b948b] py-2 text-center">暂无家庭动态</li>` : ''}
+                ${state.activities.slice(0, 5).map((a) => `
+                  <li class="flex items-start gap-2.5 text-xs">
+                    <span class="text-base leading-none mt-0.5">${a.emoji}</span>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-[#231f20] leading-snug">${escapeHtml(a.text)}</p>
+                      <p class="text-[10px] text-[#9b948b] mt-0.5">${escapeHtml(a.time)}</p>
+                    </div>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderKidView() {
+      const kidTasks = state.tasks.filter((t) => t.owner === 'kid');
+      const familyWish = state.wishes[0];
+      const kidWish = state.wishes.find((w) => w.category === 'kid') || state.wishes[state.wishes.length - 1];
+      const pendingReward = kidTasks.filter((t) => t.done && !t.approved).reduce((s, t) => s + t.reward, 0);
+
+      return `
+        <section class="max-w-3xl mx-auto space-y-5 animate-pop">
+          <!-- Playful Greeting Hero -->
+          <div class="rounded-[2rem] bg-gradient-to-br from-amber-400 via-orange-400 to-rose-400 text-white p-6 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p class="text-sm font-bold opacity-95">嗨，${escapeHtml(state.kid.name)}小罐长 👋</p>
+                <h2 class="text-3xl font-extrabold mt-1">我的零花钱 ${fmtMoney(state.kid.allowance)}</h2>
+                <p class="text-xs font-medium mt-2 bg-white/20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full">
+                  ⭐ 心愿积分 ${state.kid.stars} 星 · 家长配比激励 1 : ${state.kid.matchRate}
+                </p>
+              </div>
+              <div class="bg-white/20 backdrop-blur-sm rounded-3xl p-4 text-center min-w-[120px]">
+                <p class="text-xs font-semibold opacity-90">待爸妈核验</p>
+                <p class="text-2xl font-extrabold mt-1">${fmtMoney(pendingReward)}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kid's 3 Simple Jars -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4">
+            <div class="rounded-3xl bg-white border-2 border-amber-100 p-4 text-center card-hover">
+              <div class="text-3xl mb-1">🍦</div>
+              <p class="text-xs font-bold text-amber-800">消费罐</p>
+              <p class="text-xl font-extrabold text-[#231f20] mt-1">${fmtMoney(state.kid.allowance)}</p>
+              <p class="text-[11px] text-[#6f6a63] mt-0.5">可以自由花</p>
+            </div>
+            <div class="rounded-3xl bg-white border-2 border-blue-100 p-4 text-center card-hover">
+              <div class="text-3xl mb-1">🚀</div>
+              <p class="text-xs font-bold text-blue-800">梦想罐</p>
+              <p class="text-xl font-extrabold text-[#231f20] mt-1">${fmtMoney(state.kid.savings)}</p>
+              <p class="text-[11px] text-[#6f6a63] mt-0.5">长大/买大件</p>
+            </div>
+            <div class="rounded-3xl bg-white border-2 border-pink-100 p-4 text-center card-hover">
+              <div class="text-3xl mb-1">💝</div>
+              <p class="text-xs font-bold text-pink-800">爱心罐</p>
+              <p class="text-xl font-extrabold text-[#231f20] mt-1">${fmtMoney(state.kid.giveJar)}</p>
+              <p class="text-[11px] text-[#6f6a63] mt-0.5">送礼物做公益</p>
+            </div>
+          </div>
+
+          <!-- Today's Kid Tasks -->
+          <div class="rounded-3xl bg-white border border-[#efe9de] p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold flex items-center gap-2"><span>🎮</span> 今日赚零花钱任务</h3>
+              <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">点一下就打卡</span>
+            </div>
+            <div class="space-y-3">
+              ${kidTasks.length === 0 ? `<div class="rounded-2xl bg-[#faf7f2] border border-dashed border-[#e5dfd3] p-6 text-center text-sm text-[#6f6a63]">今天还没有任务哦，请爸爸妈妈在家长端布置任务吧！</div>` : ''}
+              ${kidTasks.map((t) => `
+                <button data-toggle-task="${t.id}" class="w-full text-left rounded-2xl p-4 border-2 transition flex items-center justify-between gap-3 ${t.done ? 'bg-emerald-50 border-emerald-200' : 'bg-[#faf7f2] border-transparent hover:border-amber-300'}">
+                  <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center text-xl">${t.emoji}</span>
+                    <div>
+                      <p class="text-base font-bold ${t.approved ? 'line-through text-gray-400' : 'text-[#231f20]'}">${escapeHtml(t.title)}</p>
+                      <p class="text-xs font-semibold ${t.done ? 'text-emerald-700' : 'text-amber-700'} mt-0.5">
+                        ${t.approved ? '✅ 已发放到零花钱罐！' : t.done ? '⏳ 已打卡，等爸妈点发钱' : escapeHtml(t.rewardLabel)}
+                      </p>
+                    </div>
+                  </div>
+                  <span class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 ${t.done ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-[#231f20]'}">
+                    ${t.approved ? '完成' : t.done ? '已打卡' : '打卡 +'}
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Kid Wish Feeding -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${[kidWish, familyWish].filter(Boolean).map((w) => {
+              const pct = Math.min(100, Math.round((w.current / w.target) * 100));
+              return `
+                <div class="rounded-3xl bg-white border border-[#efe9de] p-5">
+                  <div class="flex items-center gap-2.5 mb-2">
+                    <span class="text-2xl">${w.emoji}</span>
+                    <div>
+                      <p class="text-xs font-bold text-[#6f6a63]">${w.category === 'kid' ? '我的小目标' : '全家大目标'}</p>
+                      <h4 class="text-base font-extrabold">${escapeHtml(w.title)}</h4>
+                    </div>
+                  </div>
+                  <div class="h-3.5 w-full rounded-full bg-[#f4efe6] overflow-hidden mt-3">
+                    <div class="h-full rounded-full progress-fill" style="width:${pct}%;background:${w.accent}"></div>
+                  </div>
+                  <p class="text-xs font-semibold text-[#6f6a63] mt-1.5">${fmtMoney(w.current)} / ${fmtMoney(w.target)}（${pct}%）</p>
+                  <div class="flex gap-2 mt-3">
+                    <button data-quick-feed="${w.id}" data-feed-amt="10" class="flex-1 py-2.5 rounded-2xl bg-violet-100 text-violet-800 text-sm font-extrabold hover:bg-violet-200 transition">投 ¥10</button>
+                    <button data-quick-feed="${w.id}" data-feed-amt="20" class="flex-1 py-2.5 rounded-2xl bg-[#231f20] text-white text-sm font-extrabold hover:opacity-90 transition">投 ¥20</button>
+                  </div>
+                  <p class="text-[11px] text-amber-700 font-semibold mt-2 text-center">你投 ¥10，爸妈自动再帮你加 ¥5！</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Kid Mini Investor Card -->
+          ${(() => {
+            const etf = (state.portfolio || [])[0];
+            if (!etf) return '';
+            const up = etf.changePct >= 0;
+            return `
+              <div class="rounded-3xl bg-white border-2 border-emerald-100 p-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl">🌱</span>
+                  <div>
+                    <p class="text-xs font-bold text-emerald-700">财商小课堂 · 我是小股东（演示）</p>
+                    <h4 class="text-base font-extrabold text-[#231f20]">${escapeHtml(etf.name)}</h4>
+                    <p class="text-xs text-[#6f6a63] mt-0.5">今天变化：<strong class="${up ? 'text-rose-600' : 'text-emerald-600'}">${up ? '涨 +' : '跌 '}${etf.changePct.toFixed(2)}%</strong> · 长期坚持定投，就像给小树浇水一样慢慢长大</p>
+                  </div>
+                </div>
+                <span class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700">红涨绿跌</span>
+              </div>
+            `;
+          })()}
+        </section>
+      `;
+    }
+
+    function renderElderView() {
+      const dailyJar = state.jars.find((j) => j.id === 'daily');
+      const reserveJar = state.jars.find((j) => j.id === 'reserve');
+      const familyWish = state.wishes[0];
+      const pct = familyWish ? Math.min(100, Math.round((familyWish.current / familyWish.target) * 100)) : 0;
+
+      return `
+        <section class="max-w-2xl mx-auto space-y-5 animate-pop">
+          <!-- Big Accessible Hero -->
+          <div class="rounded-[2rem] bg-emerald-700 text-white p-7 shadow-md">
+            <p class="text-lg font-medium opacity-90">${escapeHtml(state.elder.name)}，您好！这是大字关怀模式</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold mt-2">本月生活费已到账</h2>
+            <p class="text-4xl sm:text-5xl font-extrabold mt-3 tracking-tight">${fmtMoney(state.elder.allowanceReceived)}</p>
+            <p class="text-base mt-3 bg-white/15 inline-block px-4 py-1.5 rounded-2xl">
+              到账日期：${escapeHtml(state.elder.allowanceDate)} · 留言：${escapeHtml(state.elder.gratitudeNote)}
+            </p>
+          </div>
+
+          <!-- Two Big Reassuring Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-3xl bg-white border-2 border-[#e5dfd3] p-6">
+              <p class="text-lg font-bold text-[#6f6a63]">🛡️ 家庭医疗与应急罐</p>
+              <p class="text-3xl font-extrabold text-emerald-700 mt-2">${fmtMoney(reserveJar ? reserveJar.balance : state.elder.medicalBalance)}</p>
+              <p class="text-base text-[#6f6a63] mt-2">与股票投资分开管理，随时可用</p>
+            </div>
+            <div class="rounded-3xl bg-white border-2 border-[#e5dfd3] p-6">
+              <p class="text-lg font-bold text-[#6f6a63]">🧺 家里日常买菜罐</p>
+              <p class="text-3xl font-extrabold text-amber-700 mt-2">${fmtMoney(dailyJar ? dailyJar.balance : 0)}</p>
+              <p class="text-base text-[#6f6a63] mt-2">本月剩余可用额度</p>
+            </div>
+          </div>
+
+          <!-- One-tap Voice Expense -->
+          <button id="btn-elder-voice" class="w-full py-6 rounded-3xl bg-amber-500 hover:bg-amber-600 text-white text-2xl font-extrabold shadow-md transition flex items-center justify-center gap-3">
+            <i data-lucide="mic" class="w-8 h-8"></i>
+            点我一键语音记账
+          </button>
+
+          <!-- Family Wish Cheer -->
+          ${familyWish ? `
+            <div class="rounded-3xl bg-white border-2 border-[#e5dfd3] p-6">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xl font-extrabold">${familyWish.emoji} 全家心愿：${escapeHtml(familyWish.title)}</p>
+                <span class="text-xl font-extrabold text-blue-600">${pct}%</span>
+              </div>
+              <div class="h-4 w-full rounded-full bg-[#f4efe6] overflow-hidden mt-3">
+                <div class="h-full rounded-full progress-fill bg-blue-500" style="width:${pct}%"></div>
+              </div>
+              <p class="text-base text-[#6f6a63] mt-2">已攒 ${fmtMoney(familyWish.current)} / 目标 ${fmtMoney(familyWish.target)}</p>
+              <button id="btn-elder-cheer" class="mt-4 w-full py-4 rounded-2xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-lg font-extrabold transition">
+                👍 给孩子们点个赞，加油攒钱！
+              </button>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    // ---------- Storage Layer (Native Android SQLite + Local Fallback) ----------
+    const INITIAL_STATE_SNAPSHOT = JSON.parse(JSON.stringify(state));
+    const STORAGE_KEY = 'jiajiaguan_state_v2_clean';
+
+    function hasNativeSQLite() {
+      return typeof window !== 'undefined' &&
+        window.NativeSQLite &&
+        typeof window.NativeSQLite.loadFullState === 'function' &&
+        typeof window.NativeSQLite.saveFullState === 'function';
+    }
+
+    function applyStateSnapshot(parsed) {
+      if (!parsed || typeof parsed !== 'object') return false;
+      const keys = ['role', 'parentTab', 'familyName', 'paydayCount', 'monthlyIncome', 'freeJarReserved', 'jars', 'wishes', 'kid', 'elder', 'tasks', 'activities', 'taskFilter', 'marketDay', 'portfolio'];
+      keys.forEach((k) => {
+        if (Object.prototype.hasOwnProperty.call(parsed, k) && parsed[k] !== undefined && parsed[k] !== null) {
+          state[k] = parsed[k];
+        }
+      });
+      return true;
+    }
+
+    function loadPersistedState() {
+      try {
+        if (hasNativeSQLite()) {
+          const raw = window.NativeSQLite.loadFullState();
+          if (raw && raw !== '{}' && raw !== 'null') {
+            applyStateSnapshot(JSON.parse(raw));
+          } else {
+            // Seed SQLite tables on very first launch
+            window.NativeSQLite.saveFullState(JSON.stringify(state));
+          }
+          return 'sqlite';
+        }
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          applyStateSnapshot(JSON.parse(saved));
+        }
+        return 'localStorage';
+      } catch (e) {
+        return 'memory';
+      }
+    }
+
+    function persistState() {
+      try {
+        const json = JSON.stringify(state);
+        if (hasNativeSQLite()) {
+          window.NativeSQLite.saveFullState(json);
+          return 'sqlite';
+        }
+        localStorage.setItem(STORAGE_KEY, json);
+        return 'localStorage';
+      } catch (e) {
+        return 'memory';
+      }
+    }
+
+    function resetDemoState() {
+      applyStateSnapshot(JSON.parse(JSON.stringify(INITIAL_STATE_SNAPSHOT)));
+      try {
+        if (hasNativeSQLite() && typeof window.NativeSQLite.resetDemo === 'function') {
+          window.NativeSQLite.resetDemo();
+        }
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      persistState();
+      closeModal();
+      showToast('已清空所有本地数据');
+      render();
+    }
+
+    function openResetConfirmModal() {
+      openModal(`
+        <div class="p-6">
+          <h3 class="text-lg font-bold mb-2">清空所有数据</h3>
+          <p class="text-sm text-[#6f6a63] mb-5">确认清空当前已保存的四罐余额、心愿、任务、理财持仓与家庭动态吗？此操作无法撤销。</p>
+          <div class="flex gap-2">
+            <button type="button" data-close-modal class="flex-1 py-2.5 rounded-2xl border border-[#e5dfd3] font-semibold text-sm text-[#6f6a63]">取消</button>
+            <button type="button" id="btn-confirm-reset" class="flex-1 py-2.5 rounded-2xl bg-rose-600 text-white font-semibold text-sm hover:bg-rose-700">确认清空</button>
+          </div>
+        </div>
+      `);
+      const confirmBtn = document.getElementById('btn-confirm-reset');
+      if (confirmBtn) confirmBtn.onclick = resetDemoState;
+    }
+
+    function buildBackupPayload() {
+      return JSON.stringify({
+        app: 'jiajiaguan',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        data: state
+      }, null, 2);
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        });
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      return Promise.resolve();
+    }
+
+    function exportBackupJson() {
+      const payload = buildBackupPayload();
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const fileName = `jiajiaguan_backup_${dateStr}.json`;
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-bold">导出备份数据</h3>
+            <button data-close-modal class="p-1.5 rounded-full hover:bg-gray-100 text-gray-500">✕</button>
+          </div>
+          <p class="text-xs text-[#6f6a63] mb-3">包含家庭四罐、心愿进度、任务打卡、理财持仓与动态记录。可下载为 JSON 文件，或直接复制文本备份。</p>
+          <textarea id="export-json-preview" readonly rows="6" class="w-full p-3 rounded-2xl bg-[#faf7f2] border border-[#e5dfd3] text-[11px] font-mono text-[#231f20] focus:outline-none">${escapeHtml(payload)}</textarea>
+          <div class="flex gap-2 mt-4">
+            <button type="button" id="btn-copy-backup" class="flex-1 py-2.5 rounded-2xl border border-[#e5dfd3] font-semibold text-sm text-[#231f20] hover:bg-[#faf7f2] transition">复制 JSON 文本</button>
+            <button type="button" id="btn-download-backup" class="flex-1 py-2.5 rounded-2xl bg-[#231f20] text-white font-semibold text-sm hover:opacity-90 transition">下载 .json 文件</button>
+          </div>
+        </div>
+      `);
+
+      const copyBtn = document.getElementById('btn-copy-backup');
+      if (copyBtn) {
+        copyBtn.onclick = () => {
+          copyTextFallback(payload).then(() => {
+            showToast('已复制备份 JSON 到剪贴板');
+          });
+        };
+      }
+
+      const dlBtn = document.getElementById('btn-download-backup');
+      if (dlBtn) {
+        dlBtn.onclick = () => {
+          try {
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast(`已导出 ${fileName}`);
+          } catch (e) {
+            showToast('当前环境不支持直接下载，请使用「复制 JSON 文本」', 'warm');
+          }
+        };
+      }
+    }
+
+    function importBackupFromRaw(rawText) {
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (e) {
+        showToast('备份内容不是有效的 JSON 格式', 'warm');
+        return false;
+      }
+      // Support both wrapped { app: 'jiajiaguan', data: state } and raw state JSON
+      const candidate = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+      if (!candidate || typeof candidate !== 'object' || (!Array.isArray(candidate.jars) && !Array.isArray(candidate.wishes) && !Array.isArray(candidate.tasks))) {
+        showToast('未识别到有效的「家家罐」备份数据结构', 'warm');
+        return false;
+      }
+      applyStateSnapshot(candidate);
+      addActivity('📥', '已从 JSON 备份恢复家庭数据');
+      storageMode = persistState();
+      closeModal();
+      showToast('备份导入成功！数据已实时保存', 'success');
+      burstConfetti(['#3b82f6', '#10b981']);
+      render();
+      return true;
+    }
+
+    function openImportBackupModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-bold">导入备份数据</h3>
+            <button data-close-modal class="p-1.5 rounded-full hover:bg-gray-100 text-gray-500">✕</button>
+          </div>
+          <p class="text-xs text-[#6f6a63] mb-3">选择之前导出的 <code>.json</code> 备份文件，或直接粘贴备份文本。导入后将覆盖当前数据并自动保存到${hasNativeSQLite() ? ' SQLite 数据库' : '本地缓存'}。</p>
+          <label class="block w-full mb-3 px-4 py-3 rounded-2xl border-2 border-dashed border-[#e5dfd3] hover:border-blue-400 bg-[#faf7f2] text-center text-xs font-semibold text-[#231f20] cursor-pointer transition">
+            <span>📁 点击选择 .json 备份文件</span>
+            <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <textarea id="import-json-text" rows="5" placeholder="或者在此粘贴备份 JSON 文本…" class="w-full p-3 rounded-2xl border border-[#e5dfd3] text-[11px] font-mono focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea>
+          <p id="import-error-msg" class="hidden text-xs text-rose-600 mt-1.5"></p>
+          <div class="flex gap-2 mt-4">
+            <button type="button" data-close-modal class="flex-1 py-2.5 rounded-2xl border border-[#e5dfd3] font-semibold text-sm text-[#6f6a63]">取消</button>
+            <button type="button" id="btn-confirm-import" class="flex-1 py-2.5 rounded-2xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 transition">确认导入</button>
+          </div>
+        </div>
+      `);
+
+      const fileInput = document.getElementById('import-file-input');
+      const textArea = document.getElementById('import-json-text');
+      const errMsg = document.getElementById('import-error-msg');
+      const confirmBtn = document.getElementById('btn-confirm-import');
+
+      if (fileInput) {
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            textArea.value = String(reader.result || '');
+            errMsg.classList.add('hidden');
+            showToast(`已读取文件：${file.name}`, 'info');
+          };
+          reader.onerror = () => {
+            errMsg.textContent = '读取文件失败，请重试或直接粘贴 JSON 文本。';
+            errMsg.classList.remove('hidden');
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+      }
+
+      if (confirmBtn) {
+        confirmBtn.onclick = () => {
+          const raw = (textArea.value || '').trim();
+          if (!raw) {
+            errMsg.textContent = '请先选择备份文件或粘贴 JSON 文本。';
+            errMsg.classList.remove('hidden');
+            return;
+          }
+          errMsg.classList.add('hidden');
+          importBackupFromRaw(raw);
+        };
+      }
+    }
+
+    function updateStorageBadge(mode) {
+      const el = document.getElementById('storage-status');
+      const dot = document.getElementById('storage-dot');
+      if (!el || !dot) return;
+      if (mode === 'sqlite') {
+        el.textContent = '数据存储：Android 原生 SQLite 数据库（jiajiaguan.db · 实时落盘）';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      } else if (mode === 'localStorage') {
+        el.textContent = '数据存储：浏览器本地缓存（在 Android APK 中自动切换为原生 SQLite）';
+        dot.className = 'w-2 h-2 rounded-full bg-blue-500';
+      } else {
+        el.textContent = '数据存储：内存临时模式';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+      }
+    }
+
+    let storageMode = 'memory';
+    let isBootstrapping = true;
+
+    // ---------- Main Render ----------
+    function render() {
+      if (!isBootstrapping) {
+        storageMode = persistState();
+      }
+      // Role badge
+      const badge = document.getElementById('role-badge');
+      const badgeMeta = {
+        parent: { text: '家长端', cls: 'bg-amber-100 text-amber-800' },
+        kid: { text: '孩子端', cls: 'bg-violet-100 text-violet-800' },
+        elder: { text: '长辈关怀', cls: 'bg-emerald-100 text-emerald-800' }
+      }[state.role];
+      badge.textContent = badgeMeta.text;
+      badge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeMeta.cls}`;
+
+      // Role tabs active styling
+      document.querySelectorAll('.role-tab').forEach((btn) => {
+        const active = btn.dataset.roleBtn === state.role;
+        btn.className = `role-tab px-3 sm:px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 ${
+          active ? 'bg-white text-[#231f20] shadow-sm' : 'text-[#6f6a63] hover:text-[#231f20]'
+        }`;
+      });
+
+      // Header right actions
+      const headerActions = document.getElementById('header-actions');
+      if (state.role === 'parent') {
+        headerActions.innerHTML = `
+          <button id="btn-payday" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> 记录发薪 +¥10,000
+          </button>
+        `;
+      } else if (state.role === 'kid') {
+        headerActions.innerHTML = `
+          <span class="px-3.5 py-2 rounded-xl bg-violet-100 text-violet-800 text-xs font-bold flex items-center gap-1.5">
+            ⭐ ${state.kid.stars} 颗心愿星
+          </span>
+        `;
+      } else {
+        headerActions.innerHTML = `
+          <span class="px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">
+            已开启大字关怀视图
+          </span>
+        `;
+      }
+
+      // Main content
+      const main = document.getElementById('main-content');
+      if (state.role === 'parent') main.innerHTML = renderParentView();
+      else if (state.role === 'kid') main.innerHTML = renderKidView();
+      else main.innerHTML = renderElderView();
+
+      bindEvents();
+      updateStorageBadge(storageMode);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function bindEvents() {
+      // Header role buttons
+      document.querySelectorAll('[data-role-btn]').forEach((btn) => {
+        btn.onclick = () => switchRole(btn.dataset.roleBtn);
+      });
+
+      // Modal close buttons
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.onclick = closeModal;
+      });
+
+      // Payday simulate
+      const paydayBtn = document.getElementById('btn-payday');
+      if (paydayBtn) paydayBtn.onclick = simulatePayday;
+      const paydayMobile = document.getElementById('btn-payday-mobile');
+      if (paydayMobile) paydayMobile.onclick = simulatePayday;
+
+      // Expense modal triggers
+      document.querySelectorAll('[data-expense-jar]').forEach((btn) => {
+        btn.onclick = () => openExpenseModal(btn.dataset.expenseJar);
+      });
+
+      // Quick feed wish
+      document.querySelectorAll('[data-quick-feed]').forEach((btn) => {
+        btn.onclick = () => {
+          const wishId = btn.dataset.quickFeed;
+          const amt = Number(btn.dataset.feedAmt || 50);
+          if (wishId) feedWish(wishId, amt);
+        };
+      });
+
+      // Add wish / task
+      const addWishBtn = document.getElementById('btn-add-wish');
+      if (addWishBtn) addWishBtn.onclick = openAddWishModal;
+      const emptyWishBtn = document.getElementById('btn-empty-new-wish');
+      if (emptyWishBtn) emptyWishBtn.onclick = openAddWishModal;
+      const addTaskBtn = document.getElementById('btn-add-task');
+      if (addTaskBtn) addTaskBtn.onclick = openAddTaskModal;
+
+      // Task filter
+      document.querySelectorAll('[data-task-filter]').forEach((btn) => {
+        btn.onclick = () => {
+          state.taskFilter = btn.dataset.taskFilter;
+          render();
+        };
+      });
+
+      // Toggle task
+      document.querySelectorAll('[data-toggle-task]').forEach((btn) => {
+        btn.onclick = () => toggleTask(btn.dataset.toggleTask);
+      });
+
+      // Approve kid task
+      document.querySelectorAll('[data-approve-task]').forEach((btn) => {
+        btn.onclick = () => approveKidTask(btn.dataset.approveTask);
+      });
+
+      // Elder actions
+      const elderVoice = document.getElementById('btn-elder-voice');
+      if (elderVoice) elderVoice.onclick = openElderVoiceModal;
+      const elderCheer = document.getElementById('btn-elder-cheer');
+      if (elderCheer) {
+        elderCheer.onclick = () => {
+          addActivity('👍', '外婆给全家心愿「暑期海岛亲子游」点了个大大的赞！');
+          burstConfetti(['#10b981', '#f59e0b']);
+          showToast('已把您的鼓励发送给全家啦！❤️');
+        };
+      }
+
+      const resetBtn = document.getElementById('btn-reset-demo');
+      if (resetBtn) resetBtn.onclick = openResetConfirmModal;
+      const exportBtn = document.getElementById('btn-export-json');
+      if (exportBtn) exportBtn.onclick = exportBackupJson;
+      const importBtn = document.getElementById('btn-import-json');
+      if (importBtn) importBtn.onclick = openImportBackupModal;
+
+      // Wealth & simulated stock events
+      const nextMarketBtn = document.getElementById('btn-next-market');
+      if (nextMarketBtn) nextMarketBtn.onclick = simulateNextMarketDay;
+      const addStockBtn = document.getElementById('btn-add-stock');
+      if (addStockBtn) addStockBtn.onclick = openAddStockModal;
+      document.querySelectorAll('[data-trade-buy]').forEach((btn) => {
+        btn.onclick = () => openTradeModal(btn.dataset.tradeBuy, 'buy');
+      });
+      document.querySelectorAll('[data-trade-sell]').forEach((btn) => {
+        btn.onclick = () => openTradeModal(btn.dataset.tradeSell, 'sell');
+      });
+    }
+
+    // Init
+    storageMode = loadPersistedState();
+    isBootstrapping = false;
+    render();
+  </script>
+</body>
+</html>
